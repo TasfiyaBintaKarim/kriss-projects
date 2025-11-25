@@ -7,8 +7,8 @@
   <style>
     /* Simple, modern wireframe styles for manager-friendly UI */
     :root{
-      --bg:#f6f7fb;
-      --card:#ffffff;
+      --bg:#000068;
+      --card:#B0E0E6;
       --muted:#6b7280;
       --accent:#2563eb;
       --danger:#ef4444;
@@ -17,11 +17,11 @@
     html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:var(--bg); color:#111827}
     .app{max-width:1100px;margin:28px auto;padding:20px}
     header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-    h1{font-size:20px;margin:0}
+    h1{font-size:20px;margin:0;color:#fff}
     .controls{display:flex;gap:12px;align-items:center}
-    .chip{background:#fff;padding:8px 12px;border-radius:10px;box-shadow:0 1px 2px rgba(16,24,40,0.04);display:flex;gap:8px;align-items:center}
+    .chip{background:#fff;padding:8px 12px;border-radius:10px;box-shadow:0 1px 2px rgba(16,24,40,0.04);display:flex;gap:8px;align-items:center;color:#000}
     .voice-btn{background:linear-gradient(90deg,#2563eb,#4f46e5);color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
-    .search{padding:10px;border-radius:10px;border:1px solid #e6e9ef;background:#fff;width:260px}
+    .search{padding:10px;border-radius:10px;border:1px solid #B0E0E6;background:#fff;width:260px;color:#000}
 
     /* Carousel/Slider of kids */
     .carousel-container{display:flex;align-items:center;gap:12px;margin-bottom:18px}
@@ -62,7 +62,32 @@
     /* Reports */
     .reports{margin-top:18px;background:#fff;padding:14px;border-radius:12px;box-shadow:0 8px 20px rgba(2,6,23,0.04)}
 
-    footer{margin-top:18px;text-align:center;color:var(--muted)}
+    /* Dashboard */
+    .dashboard{margin-top:24px;background:#fff;padding:18px;border-radius:12px;box-shadow:0 8px 20px rgba(2,6,23,0.04)}
+    .dashboard h2{margin-top:0;color:#000068}
+    .dashboard-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+    .stat-box{background:#B0E0E6;padding:14px;border-radius:10px;border-left:4px solid #000068}
+    .stat-box h3{margin:0 0 8px 0;font-size:13px;color:#000068;text-transform:uppercase}
+    .stat-box .value{font-size:28px;font-weight:800;color:#000}
+    .inventory-list{margin-top:14px}
+    .inventory-item{background:#B0E0E6;padding:12px;margin-bottom:10px;border-radius:8px;border-left:4px solid #000068;display:flex;justify-content:space-between;align-items:center}
+    .inventory-item .name{font-weight:600;color:#000}
+    .inventory-item .status{font-size:12px;color:#333;display:flex;gap:8px}
+
+    footer{margin-top:18px;text-align:center;color:#fff}
+
+    /* Floating Boxes */
+    .floating-container{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:10px;max-width:320px;max-height:80vh;overflow-y:auto}
+    .floating-box{background:#B0E0E6;padding:16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.3);border-left:4px solid #000068;animation:slideIn 0.3s ease-out;min-width:280px}
+    .floating-box.alert{background:#ffebee;border-left-color:#ef4444}
+    .floating-box.success{background:#e8f5e9;border-left-color:#10b981}
+    .floating-box h4{margin:0 0 8px 0;color:#000068;font-size:14px}
+    .floating-box p{margin:0;color:#333;font-size:13px;line-height:1.4}
+    .floating-box .close-btn{margin-top:8px;padding:4px 8px;background:#000068;color:#fff;border:0;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600}
+    .floating-box .close-btn:hover{background:#00003f}
+    @keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:translateX(0);opacity:1}}
+    @keyframes fadeOut{from{opacity:1}to{opacity:0;transform:translateX(400px)}}
+    .floating-box.removing{animation:fadeOut 0.3s ease-out forwards}
 
     @media(max-width:700px){.modal-grid{grid-template-columns:1fr}}
   </style>
@@ -73,7 +98,7 @@
       <h1>Kindergarten Shirt Tracker (Wireframe)</h1>
       <div class="controls">
         <input class="search" id="search" placeholder="Search kid name..." />
-        <div class="chip">Week colors: <strong style="margin-left:8px">Mon=Blue • Wed=Green • Fri=Red</strong></div>
+        <div class="chip">Week colors: <strong style="margin-left:8px">Mon-Thu=White • Fri=Red</strong></div>
         <button class="voice-btn" id="voiceToggle">🎙️ Tap & Speak</button>
       </div>
     </header>
@@ -90,13 +115,29 @@
       </section>
 
       <section class="reports" id="reports">
-        <h3 style="margin-top:0">Weekly Summary</h3>
-        <div id="summaryText">Loading summary…</div>
+        <h3 style="margin-top:0;color:#000068">Weekly Summary</h3>
+        <div id="summaryText" style="color:#333">Loading summary…</div>
+      </section>
+
+      <section class="dashboard" id="dashboard">
+        <h2>📊 Inventory Dashboard</h2>
+        <div class="dashboard-stats" id="dashboardStats">
+          <!-- Stats will be populated here -->
+        </div>
+        <div>
+          <h3 style="color:#000068">All Kids Inventory Status</h3>
+          <div class="inventory-list" id="inventoryList">
+            <!-- Inventory items will be populated here -->
+          </div>
+        </div>
       </section>
     </main>
 
     <footer>Wireframe — demo controls only. Copy this single file to run locally.</footer>
   </div>
+
+  <!-- Floating Boxes Container -->
+  <div class="floating-container" id="floatingContainer"></div>
 
   <!-- Modal -->
   <div class="modal-backdrop" id="modalBackdrop">
@@ -156,7 +197,7 @@
 
     // initialize kids with 5 shirts each
     names.forEach((n,i)=>{
-      kids.push({id:i+1,name:n,total:5,colors:{blue:1,green:1,red:1},logs:[]});
+      kids.push({id:i+1,name:n,total:5,colors:{white:4,red:1},logs:[]});
     });
 
     const grid = document.getElementById('kidsGrid');
@@ -182,7 +223,7 @@
           </div>
           <div class="badges">
             <div class="badge ${k.total<3?'warn':''}">${k.total<3? 'Low shirts':'OK'}</div>
-            ${k.colors.green>0? '<div class="badge ok">Wed green</div>' : '<div class="badge">No Wed</div>'}
+            ${k.colors.red>0? '<div class="badge" style="background:#ef4444;color:#fff">Fri red</div>' : '<div class="badge">No Fri</div>'}
           </div>
           <div class="card-footer">
             <div class="small-actions">
@@ -202,6 +243,81 @@
       const totalShirts = kids.reduce((s,k)=>s+k.total,0);
       const lowKids = kids.filter(k=>k.total<3).length;
       summaryText.innerHTML = `Total shirts in child inventory: <strong>${totalShirts}</strong>. Kids with < 3 shirts: <strong>${lowKids}</strong>.`;
+      renderDashboard();
+    }
+
+    function renderDashboard(){
+      // Render stats
+      const statsContainer = document.getElementById('dashboardStats');
+      statsContainer.innerHTML = '';
+
+      const totalShirts = kids.reduce((s,k)=>s+k.total,0);
+      const lowKids = kids.filter(k=>k.total<3);
+      const lowKidsNames = lowKids.map(k=>`${k.name} (${k.total})`).join(', ');
+
+      const stats = [
+        {label: 'Total Shirts', value: totalShirts},
+        {label: 'Kids with Low Stock', value: lowKids.length > 0 ? lowKidsNames : 'None'},
+        {label: 'Total Kids', value: kids.length}
+      ];
+
+      stats.forEach(stat => {
+        const box = document.createElement('div');
+        box.className = 'stat-box';
+        box.innerHTML = `<h3>${stat.label}</h3><div class="value" style="${stat.label === 'Kids with Low Stock' && lowKids.length > 0 ? 'font-size:14px;' : ''}">${stat.value}</div>`;
+        statsContainer.appendChild(box);
+      });
+
+      // Render inventory list
+      const inventoryList = document.getElementById('inventoryList');
+      inventoryList.innerHTML = '';
+
+      kids.forEach(k => {
+        const item = document.createElement('div');
+        item.className = 'inventory-item';
+        const statusText = k.total < 3 ? '⚠️ LOW STOCK' : '✓ OK';
+        const statusColor = k.total < 3 ? '#ef4444' : '#10b981';
+        item.innerHTML = `
+          <div class="name">${k.name}</div>
+          <div class="status">
+            <span style="background:${statusColor};color:white;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:600">${statusText}</span>
+            <span>${k.total} shirts</span>
+          </div>
+        `;
+        inventoryList.appendChild(item);
+      });
+    }
+
+    renderGrid();
+
+    // Floating Boxes System
+    function showFloatingBox(title, message, type='info', duration=5000){
+      const container = document.getElementById('floatingContainer');
+      const box = document.createElement('div');
+      box.className = `floating-box ${type}`;
+      box.innerHTML = `
+        <h4>${title}</h4>
+        <p>${message}</p>
+        <button class="close-btn">✕ Close</button>
+      `;
+
+      box.querySelector('.close-btn').addEventListener('click', () => {
+        box.classList.add('removing');
+        setTimeout(() => box.remove(), 300);
+      });
+
+      container.appendChild(box);
+
+      if(duration > 0){
+        setTimeout(() => {
+          if(box.parentNode){
+            box.classList.add('removing');
+            setTimeout(() => box.remove(), 300);
+          }
+        }, duration);
+      }
+
+      return box;
     }
 
     renderGrid();
@@ -235,9 +351,16 @@
       if(!btn) return;
       const id = Number(btn.dataset.id);
       const action = btn.dataset.action;
+      const kid = kids.find(k=>k.id===id);
       if(action === 'open') openModal(id);
-      if(action === '+1') updateKid(id,1,'manual');
-      if(action === '-1') updateKid(id,-1,'manual');
+      if(action === '+1') {
+        updateKid(id,1,'manual');
+        showFloatingBox('➕ Added', `Added 1 shirt to ${kid.name}`, 'success', 2500);
+      }
+      if(action === '-1') {
+        updateKid(id,-1,'manual');
+        showFloatingBox('➖ Removed', `Removed 1 shirt from ${kid.name}`, 'alert', 2500);
+      }
     });
 
     document.getElementById('search').addEventListener('input',e=>{
@@ -264,10 +387,14 @@
 
     function renderColors(){
       colorList.innerHTML = '';
-      for(const c of ['blue','green','red']){
+      for(const c of ['white','red']){
         const d = document.createElement('div');
         d.className='badge';
         d.style.marginRight='6px';
+        const bgColor = c === 'white' ? '#fff' : '#ef4444';
+        const textColor = c === 'white' ? '#000' : '#fff';
+        d.style.background = bgColor;
+        d.style.color = textColor;
         d.textContent = `${c}: ${activeKid.colors[c]||0}`;
         colorList.appendChild(d);
       }
@@ -283,17 +410,37 @@
     }
 
     // Actions in modal
-    document.getElementById('addOne').addEventListener('click',()=>{ updateKid(activeKid.id,1,'ui'); updateModal(); });
-    document.getElementById('removeOne').addEventListener('click',()=>{ updateKid(activeKid.id,-1,'ui'); updateModal(); });
-    document.getElementById('markLost').addEventListener('click',()=>{ updateKid(activeKid.id,-1,'lost'); updateModal(); });
-    document.getElementById('markFound').addEventListener('click',()=>{ updateKid(activeKid.id,1,'found'); updateModal(); });
+    document.getElementById('addOne').addEventListener('click',()=>{ 
+      updateKid(activeKid.id,1,'ui'); 
+      showFloatingBox('✅ Added', `Added 1 shirt to ${activeKid.name}`, 'success', 3000);
+      updateModal(); 
+    });
+    document.getElementById('removeOne').addEventListener('click',()=>{ 
+      updateKid(activeKid.id,-1,'ui'); 
+      showFloatingBox('⚠️ Removed', `Removed 1 shirt from ${activeKid.name}`, 'alert', 3000);
+      updateModal(); 
+    });
+    document.getElementById('markLost').addEventListener('click',()=>{ 
+      updateKid(activeKid.id,-1,'lost'); 
+      showFloatingBox('❌ Marked Lost', `Marked 1 shirt as lost for ${activeKid.name}`, 'alert', 3000);
+      updateModal(); 
+    });
+    document.getElementById('markFound').addEventListener('click',()=>{ 
+      updateKid(activeKid.id,1,'found'); 
+      showFloatingBox('🔍 Found', `Found 1 shirt for ${activeKid.name}`, 'success', 3000);
+      updateModal(); 
+    });
     document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',e=>{
       const v = Number(e.target.dataset.set);
-      setKid(activeKid.id,v,'quick-set'); updateModal();
+      setKid(activeKid.id,v,'quick-set'); 
+      showFloatingBox('🔧 Set', `Set ${activeKid.name}'s shirts to ${v}`, 'info', 3000);
+      updateModal();
     }));
     document.getElementById('laundryReturned').addEventListener('click',()=>{
       // simple: set each kid to at least 3 shirts as 'laundry return' demo
-      kids.forEach(k=>{ if(k.total<3){ setKid(k.id,3,'laundry'); } });
+      let count = 0;
+      kids.forEach(k=>{ if(k.total<3){ setKid(k.id,3,'laundry'); count++; } });
+      showFloatingBox('🧺 Laundry Returned', `Updated inventory for ${count} kids`, 'success', 4000);
       renderGrid(); backdrop.style.display='none';
     });
 
@@ -366,34 +513,75 @@
       // examples: "add one to aisha", "set aisha to 3", "how many shirts does rafi have", "list kids with low shirts"
       if(lower.includes('how many') || lower.includes('what number') || lower.includes('how many shirts')){
         const name = extractName(lower);
-        if(name){ const kid = findByName(name); if(kid){ const msg=`${kid.name} has ${kid.total} shirts.`; speak(msg); alert(msg); return; } }
+        if(name){ 
+          const kid = findByName(name); 
+          if(kid){ 
+            const msg=`${kid.name} has ${kid.total} shirts.`; 
+            speak(msg); 
+            showFloatingBox('📊 Inventory Check', msg, 'info', 4000);
+            return; 
+          } 
+        }
         // fallback
         const msg = `Total kids: ${kids.length}.`;
-        speak(msg); alert(msg); return;
+        speak(msg); 
+        showFloatingBox('📊 Info', msg, 'info', 4000);
+        return;
       }
 
       if(lower.includes('add one') || lower.includes('plus one') || lower.includes('increase by one')){
         const name = extractName(lower);
-        if(name){ const k = findByName(name); if(k){ updateKid(k.id,1,'voice'); const m=`Added 1 to ${k.name}. Now ${k.total} shirts.`; speak(m); alert(m); return; } }
+        if(name){ 
+          const k = findByName(name); 
+          if(k){ 
+            updateKid(k.id,1,'voice'); 
+            const m=`Added 1 to ${k.name}. Now ${k.total} shirts.`; 
+            speak(m); 
+            showFloatingBox('✅ Shirt Added', m, 'success', 4000);
+            return; 
+          } 
+        }
       }
 
       if(lower.includes('remove one') || lower.includes('minus one') || lower.includes('lost')){
         const name = extractName(lower);
-        if(name){ const k = findByName(name); if(k){ updateKid(k.id,-1,'voice'); const m=`Removed 1 from ${k.name}. Now ${k.total} shirts.`; speak(m); alert(m); return; } }
+        if(name){ 
+          const k = findByName(name); 
+          if(k){ 
+            updateKid(k.id,-1,'voice'); 
+            const m=`Removed 1 from ${k.name}. Now ${k.total} shirts.`; 
+            speak(m); 
+            showFloatingBox('⚠️ Shirt Removed', m, 'alert', 4000);
+            return; 
+          } 
+        }
       }
 
       if(lower.includes('list kids with low') || lower.includes('low shirts')){
         const low = kids.filter(k=>k.total<3).map(k=>k.name);
         const m = low.length? `Kids with low shirts: ${low.join(', ')}` : 'No kids with low shirts.';
-        speak(m); alert(m); return;
+        speak(m); 
+        showFloatingBox('📋 Low Stock Report', m, low.length > 0 ? 'alert' : 'success', 5000);
+        return;
       }
 
       // set command: "set aisha to 3"
       const setMatch = lower.match(/set\s+(\w+)\s+to\s+(\d+)/);
-      if(setMatch){ const name=setMatch[1]; const val=Number(setMatch[2]); const k=findByName(name); if(k){ setKid(k.id,val,'voice-set'); const m=`${k.name} set to ${val}`; speak(m); alert(m); return; } }
+      if(setMatch){ 
+        const name=setMatch[1]; 
+        const val=Number(setMatch[2]); 
+        const k=findByName(name); 
+        if(k){ 
+          setKid(k.id,val,'voice-set'); 
+          const m=`${k.name} set to ${val} shirts`; 
+          speak(m); 
+          showFloatingBox('🔧 Inventory Updated', m, 'info', 4000);
+          return; 
+        } 
+      }
 
       speak('Sorry, I did not understand. Try: add one to Aisha, remove one from Rafi, or how many shirts does Mia have.');
-      alert('Could not interpret: ' + text);
+      showFloatingBox('❓ Command Not Understood', 'Try: "add one to Aisha", "remove one from Rafi", or "how many shirts does Mia have"', 'alert', 5000);
     }
 
     function extractName(phrase){

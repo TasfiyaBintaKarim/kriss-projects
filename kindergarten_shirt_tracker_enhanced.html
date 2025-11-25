@@ -1,0 +1,1852 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kindergarten Shirt Tracker — Enhanced Interactive</title>
+  <style>
+    /* ========== DESIGN SYSTEM ========== */
+    :root {
+      --bg: #000068;
+      --card: #B0E0E6;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+      --success-hover: #059669;
+      --warning: #f59e0b;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-fast: all 0.15s ease-out;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+      --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: #111827;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    /* ========== UTILITIES ========== */
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px;
+      min-height: 100vh;
+    }
+
+    /* ========== HEADER ========== */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: slideDown 0.4s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0;
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: #000;
+      font-size: 13px;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .chip:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .chip strong {
+      font-weight: 700;
+      margin-left: 6px;
+      color: var(--accent);
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: #fff;
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.1);
+      transform: translate(-50%, -50%);
+      transition: width 0.5s, height 0.5s;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn.secondary {
+      background: #f3f4f6;
+      color: var(--muted);
+    }
+
+    .btn.secondary:hover {
+      background: #e5e7eb;
+      color: #111;
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn.danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn.success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn.success:hover {
+      background: var(--success-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: inline-flex;
+    }
+
+    .voice-btn {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: var(--transition-fast);
+      position: relative;
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+    }
+
+    .voice-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .voice-btn.listening {
+      animation: pulse 1.5s infinite;
+      background: linear-gradient(135deg, var(--warning), #f97316);
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+      }
+    }
+
+    /* ========== SEARCH ========== */
+    .search-container {
+      position: relative;
+      flex: 1;
+      max-width: 300px;
+      min-width: 200px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #111;
+      font-size: 14px;
+      transition: var(--transition-fast);
+      font-weight: 500;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      background: #fff;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+      display: none;
+      transition: var(--transition-fast);
+    }
+
+    .search-input:not(:placeholder-shown) ~ .search-clear {
+      display: block;
+    }
+
+    .search-clear:hover {
+      color: var(--danger);
+    }
+
+    /* ========== FILTERS ========== */
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      flex-wrap: wrap;
+      animation: fadeIn 0.3s ease-out 0.1s both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: var(--transition-fast);
+    }
+
+    .filter-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .filter-btn.active {
+      background: var(--card);
+      color: var(--bg);
+      border-color: var(--bg);
+    }
+
+    /* ========== CAROUSEL ========== */
+    .carousel-section {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      animation: fadeIn 0.4s ease-out 0.2s both;
+    }
+
+    .carousel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .carousel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin: 0;
+    }
+
+    .carousel-nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .nav-indicator {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .grid::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .grid::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .grid::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 3px;
+    }
+
+    .grid::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    /* ========== CARDS ========== */
+    .card {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 140px;
+      min-width: 190px;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card.low-stock {
+      background: #ffebee;
+      border-left: 4px solid var(--danger);
+    }
+
+    .card.selected {
+      box-shadow: 0 0 0 3px var(--accent);
+      transform: scale(1.02);
+    }
+
+    .kid-header {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--bg);
+      font-size: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kid-info {
+      flex: 1;
+    }
+
+    .kid-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--bg);
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .kid-id {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 2px 0 0 0;
+    }
+
+    .shirt-count {
+      text-align: center;
+    }
+
+    .count-number {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--bg);
+      line-height: 1;
+      margin: 0;
+    }
+
+    .count-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin: 2px 0 0 0;
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--bg);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.status {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    .badge.status.low {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .action-btn {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: rgba(0, 0, 0, 0.1);
+      color: var(--bg);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: var(--transition-fast);
+      min-width: 32px;
+    }
+
+    .action-btn:hover {
+      background: rgba(0, 0, 0, 0.2);
+      transform: scale(1.1);
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .timestamp {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* ========== SUMMARY ========== */
+    .summary-section {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      border-left: 4px solid var(--card);
+      animation: fadeIn 0.4s ease-out 0.3s both;
+    }
+
+    .summary-section h3 {
+      margin: 0 0 8px 0;
+      color: #fff;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.8;
+    }
+
+    .summary-text {
+      color: #fff;
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .summary-highlight {
+      color: var(--card);
+      font-weight: 800;
+    }
+
+    /* ========== DASHBOARD ========== */
+    .dashboard {
+      background: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.4s ease-out 0.4s both;
+    }
+
+    .dashboard h2 {
+      margin: 0 0 16px 0;
+      color: var(--bg);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: linear-gradient(135deg, var(--card), rgba(176, 224, 230, 0.5));
+      padding: 16px;
+      border-radius: 12px;
+      border-left: 4px solid var(--bg);
+      transition: var(--transition);
+      cursor: default;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      color: var(--bg);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-box .value {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--bg);
+      line-height: 1;
+    }
+
+    .stat-box .value.text {
+      font-size: 14px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .inventory-section h3 {
+      margin: 16px 0 12px 0;
+      color: var(--bg);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .inventory-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .inventory-item {
+      background: linear-gradient(135deg, var(--card), rgba(176, 224, 230, 0.3));
+      padding: 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .inventory-item:hover {
+      transform: translateX(4px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .inventory-item .name {
+      font-weight: 700;
+      color: var(--bg);
+      font-size: 14px;
+    }
+
+    .inventory-item .status {
+      font-size: 12px;
+      color: #333;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-badge {
+      background: var(--success);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .status-badge.low {
+      background: var(--danger);
+    }
+
+    /* ========== MODAL ========== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+      animation: fadeInBackdrop 0.3s ease-out;
+    }
+
+    @keyframes fadeInBackdrop {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 750px;
+      width: 100%;
+      box-shadow: var(--shadow-xl);
+      animation: slideUp 0.3s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--bg);
+      margin: 0;
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 4px 0 0 0;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 20px;
+    }
+
+    .modal-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-stat-value {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--bg);
+    }
+
+    .modal-colors {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-badge {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      border: 2px solid var(--border);
+      transition: var(--transition-fast);
+    }
+
+    .color-badge:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .big-btn {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      transition: var(--transition-fast);
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .big-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .big-btn:active {
+      transform: translateY(0);
+    }
+
+    .quick-set-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-set-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+      color: #111;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      transition: var(--transition-fast);
+    }
+
+    .quick-set-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .activity-log {
+      border-top: 2px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .activity-log h4 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .log-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+    }
+
+    .log-time {
+      font-weight: 700;
+      color: var(--bg);
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    /* ========== FLOATING BOXES ========== */
+    .floating-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 350px;
+      max-height: 80vh;
+      overflow-y: auto;
+      pointer-events: none;
+    }
+
+    .floating-box {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--bg);
+      animation: slideInRight 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      min-width: 300px;
+      pointer-events: all;
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .floating-box.alert {
+      background: #ffebee;
+      border-left-color: var(--danger);
+    }
+
+    .floating-box.success {
+      background: #e8f5e9;
+      border-left-color: var(--success);
+    }
+
+    .floating-box.info {
+      background: #e3f2fd;
+      border-left-color: var(--accent);
+    }
+
+    .floating-box h4 {
+      margin: 0 0 6px 0;
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .floating-box p {
+      margin: 0;
+      color: #333;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .floating-box.removing {
+      animation: slideOutRight 0.3s ease-out forwards;
+    }
+
+    @keyframes slideOutRight {
+      to {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+    }
+
+    /* ========== LOADING STATE ========== */
+    .loading {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 900px) {
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dashboard-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        justify-content: center;
+        width: 100%;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      h1 {
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 16px 12px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .modal {
+        border-radius: 12px;
+        padding: 16px;
+      }
+
+      .action-row {
+        flex-direction: column;
+      }
+
+      .big-btn {
+        width: 100%;
+      }
+
+      .floating-box {
+        min-width: 280px;
+        max-width: 90vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>👕 Kindergarten Shirt Tracker</h1>
+      <div class="controls">
+        <div class="search-container">
+          <span class="search-icon">🔍</span>
+          <input
+            class="search-input"
+            id="search"
+            type="text"
+            placeholder="Search by name..."
+            autocomplete="off"
+          />
+          <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+        </div>
+        <div class="chip">
+          <span>📅 Schedule:</span>
+          <strong>Mon-Thu White • Fri Red</strong>
+        </div>
+        <button class="voice-btn" id="voiceToggle" title="Click to speak a command">
+          🎙️ Tap & Speak
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Filters -->
+      <div class="filter-group" id="filterGroup">
+        <button class="filter-btn active" data-filter="all">👥 All Kids</button>
+        <button class="filter-btn" data-filter="low">⚠️ Low Stock</button>
+        <button class="filter-btn" data-filter="ok">✅ OK</button>
+      </div>
+
+      <!-- Carousel Section -->
+      <section class="carousel-section">
+        <div class="carousel-header">
+          <h2 class="carousel-title">📋 Kids Inventory</h2>
+          <div class="carousel-nav">
+            <button class="nav-btn" id="prevBtn" title="Previous kids (← arrow key)">
+              ← Prev
+            </button>
+            <span class="nav-indicator">
+              <span id="scrollPos">1</span>-<span id="scrollTotal">5</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" title="Next kids (→ arrow key)">
+              Next →
+            </button>
+          </div>
+        </div>
+        <section class="grid" id="kidsGrid" role="region" aria-label="Kids cards carousel">
+          <!-- JS will populate cards here -->
+        </section>
+      </section>
+
+      <!-- Summary -->
+      <section class="summary-section" id="summarySection">
+        <h3>📊 Weekly Summary</h3>
+        <div class="summary-text" id="summaryText">Loading summary…</div>
+      </section>
+
+      <!-- Dashboard -->
+      <section class="dashboard" id="dashboard">
+        <h2>📈 Inventory Dashboard</h2>
+        <div class="dashboard-stats" id="dashboardStats">
+          <!-- Stats populated by JS -->
+        </div>
+        <div class="inventory-section">
+          <h3>Status Overview</h3>
+          <div class="inventory-list" id="inventoryList">
+            <!-- Items populated by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      ✨ Interactive Kindergarten Shirt Tracker — All operations are instant and smooth
+    </footer>
+  </div>
+
+  <!-- Floating Boxes -->
+  <div class="floating-container" id="floatingContainer"></div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modalName">Kid Name</h2>
+          <p class="modal-subtitle" id="modalSubtitle">ID: 0</p>
+        </div>
+        <button class="btn secondary" id="closeModal" title="Close modal (Esc key)">
+          ✕ Close
+        </button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="modal-section">
+          <div class="modal-stat">
+            <div class="modal-stat-label">Total Shirts</div>
+            <div class="modal-stat-value" id="modalTotal">0</div>
+          </div>
+
+          <div>
+            <div class="modal-stat-label">Shirts by Color</div>
+            <div class="modal-colors" id="colorList"></div>
+          </div>
+
+          <div>
+            <div class="action-row">
+              <button class="big-btn success" id="addOne" title="Add 1 shirt (press +)">
+                ➕ +1
+              </button>
+              <button class="big-btn danger" id="removeOne" title="Remove 1 shirt (press -)">
+                ➖ -1
+              </button>
+            </div>
+
+            <div class="action-row">
+              <button class="btn" id="markLost" title="Mark 1 shirt as lost">Mark Lost</button>
+              <button class="btn success" id="markFound" title="Mark 1 shirt as found">
+                Mark Found
+              </button>
+            </div>
+
+            <div>
+              <div class="modal-stat-label">Quick Set</div>
+              <div class="quick-set-group">
+                <button class="quick-set-btn" data-set="5">Reset to 5</button>
+                <button class="quick-set-btn" data-set="3">Set 3</button>
+                <button class="quick-set-btn" data-set="0">Set 0</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside style="border-left: 2px solid var(--border); padding-left: 16px">
+          <div class="activity-log">
+            <h4>📝 Recent Activity</h4>
+            <ul class="log-list" id="logList"></ul>
+          </div>
+
+          <div style="margin-top: 16px">
+            <button class="big-btn" id="laundryReturned" title="Mark laundry as returned">
+              🧺 Laundry Returned
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== DATA MODEL ==========
+    const names = [
+      'Aisha', 'Rafi', 'Hannah', 'Noah', 'Mia', 'Arif', 'Lina', 'Omar', 'Sara', 'Ibrahim',
+      'Kawsar', 'Tina', 'Zayan', 'Nusrat', 'Evan', 'Rahim', 'Laila', 'Adam', 'Sofia', 'Rashed'
+    ];
+
+    const kids = [];
+    names.forEach((n, i) => {
+      kids.push({
+        id: i + 1,
+        name: n,
+        total: 5,
+        colors: { white: 4, red: 1 },
+        logs: []
+      });
+    });
+
+    // ========== STATE ==========
+    let activeKid = null;
+    let currentFilter = 'all';
+    let currentSearch = '';
+    let listening = false;
+
+    // ========== DOM ELEMENTS ==========
+    const grid = document.getElementById('kidsGrid');
+    const searchInput = document.getElementById('search');
+    const searchClear = document.getElementById('searchClear');
+    const backdrop = document.getElementById('modalBackdrop');
+    const voiceBtn = document.getElementById('voiceToggle');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    // ========== VOICE SETUP ==========
+    let recognition = null;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (SR) {
+      recognition = new SR();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onresult = (e) => {
+        const text = e.results[0][0].transcript.trim();
+        console.log('🎤 Voice:', text);
+        handleVoiceCommand(text);
+      };
+
+      recognition.onend = () => {
+        listening = false;
+        voiceBtn.classList.remove('listening');
+        voiceBtn.textContent = '🎙️ Tap & Speak';
+      };
+
+      recognition.onerror = (e) => {
+        console.error('Voice error:', e.error);
+        showFloatingBox('🎤 Voice Error', `Error: ${e.error}`, 'alert', 3000);
+      };
+    } else {
+      voiceBtn.disabled = true;
+      voiceBtn.title = 'Voice not supported (try Chrome/Edge)';
+    }
+
+    // ========== VOICE COMMAND HANDLER ==========
+    function handleVoiceCommand(text) {
+      const lower = text.toLowerCase();
+
+      // Query: How many shirts
+      if (lower.match(/how many|what.*shirts|inventory/i)) {
+        const name = extractName(lower);
+        if (name) {
+          const k = findByName(name);
+          if (k) {
+            const msg = `${k.name} has ${k.total} shirts.`;
+            speak(msg);
+            showFloatingBox('📊 Inventory', msg, 'info', 3500);
+            return;
+          }
+        }
+        const msg = `Total kids: ${kids.length}. Total shirts: ${kids.reduce((s, k) => s + k.total, 0)}.`;
+        speak(msg);
+        showFloatingBox('📊 Overview', msg, 'info', 3500);
+        return;
+      }
+
+      // Add one
+      if (lower.match(/add|plus|increase/i)) {
+        const name = extractName(lower);
+        if (name) {
+          const k = findByName(name);
+          if (k) {
+            updateKid(k.id, 1, 'voice');
+            const m = `Added 1 to ${k.name}. Now ${k.total} shirts.`;
+            speak(m);
+            showFloatingBox('✅ Added', m, 'success', 3000);
+            return;
+          }
+        }
+      }
+
+      // Remove/Lost
+      if (lower.match(/remove|minus|lost|decrease/i)) {
+        const name = extractName(lower);
+        if (name) {
+          const k = findByName(name);
+          if (k) {
+            updateKid(k.id, -1, 'voice');
+            const m = `Removed 1 from ${k.name}. Now ${k.total} shirts.`;
+            speak(m);
+            showFloatingBox('⚠️ Removed', m, 'alert', 3000);
+            return;
+          }
+        }
+      }
+
+      // List low stock
+      if (lower.match(/low|list.*low|which.*low/i)) {
+        const low = kids.filter(k => k.total < 3).map(k => k.name);
+        const m = low.length ? `Low stock: ${low.join(', ')}` : 'All kids have plenty!';
+        speak(m);
+        showFloatingBox('📋 Low Stock', m, low.length > 0 ? 'alert' : 'success', 4000);
+        return;
+      }
+
+      // Set command
+      const setMatch = lower.match(/set\s+(\w+)\s+to\s+(\d+)/);
+      if (setMatch) {
+        const k = findByName(setMatch[1]);
+        if (k) {
+          setKid(k.id, Number(setMatch[2]), 'voice-set');
+          const m = `${k.name} set to ${setMatch[2]} shirts`;
+          speak(m);
+          showFloatingBox('🔧 Updated', m, 'info', 3000);
+          return;
+        }
+      }
+
+      // Fallback
+      speak('Sorry, I did not understand. Try: add one to Aisha, or how many shirts does Mia have.');
+      showFloatingBox('❓ Not Understood', 'Try voice commands like: "add one to [name]" or "how many shirts does [name] have"', 'alert', 4000);
+    }
+
+    function extractName(phrase) {
+      for (const n of names) {
+        if (phrase.includes(n.toLowerCase())) return n;
+      }
+      return null;
+    }
+
+    function findByName(name) {
+      return kids.find(k => k.name.toLowerCase() === name.toLowerCase());
+    }
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 1;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    // ========== RENDER FUNCTIONS ==========
+    function getFilteredKids() {
+      return kids.filter(k => {
+        const matchesSearch = k.name.toLowerCase().includes(currentSearch.toLowerCase());
+        if (currentFilter === 'low') return matchesSearch && k.total < 3;
+        if (currentFilter === 'ok') return matchesSearch && k.total >= 3;
+        return matchesSearch;
+      });
+    }
+
+    function renderGrid() {
+      grid.innerHTML = '';
+      const filtered = getFilteredKids();
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="color: #fff; padding: 20px; text-align: center; width: 100%;">No kids found</div>`;
+        updateCarouselButtons();
+        renderSummary();
+        return;
+      }
+
+      filtered.forEach((k, idx) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        if (k.total < 3) card.classList.add('low-stock');
+        if (activeKid && activeKid.id === k.id) card.classList.add('selected');
+
+        card.innerHTML = `
+          <div class="kid-header">
+            <div class="avatar">${k.name[0]}</div>
+            <div class="kid-info">
+              <h3 class="kid-name">${k.name}</h3>
+              <p class="kid-id">ID: ${k.id}</p>
+            </div>
+            <div class="shirt-count">
+              <p class="count-number">${k.total}</p>
+              <p class="count-label">shirts</p>
+            </div>
+          </div>
+
+          <div class="card-badges">
+            <div class="badge status ${k.total < 3 ? 'low' : ''}">
+              ${k.total < 3 ? '⚠️ Low' : '✅ OK'}
+            </div>
+            <div class="badge">${k.colors.red > 0 ? '🔴 Fri' : '⚪ Mon-Thu'}</div>
+          </div>
+
+          <div class="card-actions">
+            <div class="action-buttons">
+              <button class="action-btn" data-action="open" data-id="${k.id}" title="Open details">
+                📖
+              </button>
+              <button class="action-btn" data-action="-1" data-id="${k.id}" title="Remove 1 shirt">
+                ➖
+              </button>
+              <button class="action-btn" data-action="+1" data-id="${k.id}" title="Add 1 shirt">
+                ➕
+              </button>
+            </div>
+            <span class="timestamp">Just now</span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          if (e.target.tagName !== 'BUTTON') {
+            openModal(k.id);
+          }
+        });
+
+        grid.appendChild(card);
+      });
+
+      updateCarouselButtons();
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const total = kids.reduce((s, k) => s + k.total, 0);
+      const low = kids.filter(k => k.total < 3).length;
+      const avg = (total / kids.length).toFixed(1);
+
+      document.getElementById('summaryText').innerHTML = `
+        <span class="summary-highlight">${total}</span> total shirts •
+        <span class="summary-highlight">${kids.length}</span> kids •
+        <span class="summary-highlight">${low}</span> with low stock •
+        Average: <span class="summary-highlight">${avg}</span> per kid
+      `;
+
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const statsContainer = document.getElementById('dashboardStats');
+      statsContainer.innerHTML = '';
+
+      const total = kids.reduce((s, k) => s + k.total, 0);
+      const low = kids.filter(k => k.total < 3);
+      const lowNames = low.map(k => `${k.name} (${k.total})`).join(', ');
+
+      const stats = [
+        { label: 'Total Shirts', value: total.toString(), type: 'number' },
+        { label: 'Kids with Low Stock', value: lowNames || 'None', type: low.length > 0 ? 'text' : 'text' },
+        { label: 'Total Kids', value: kids.length.toString(), type: 'number' }
+      ];
+
+      stats.forEach(stat => {
+        const box = document.createElement('div');
+        box.className = 'stat-box';
+        const valueClass = stat.type === 'text' && stat.value !== 'None' ? 'value text' : 'value';
+        box.innerHTML = `
+          <h3>${stat.label}</h3>
+          <div class="${valueClass}">${stat.value}</div>
+        `;
+        statsContainer.appendChild(box);
+      });
+
+      // Inventory list
+      const invList = document.getElementById('inventoryList');
+      invList.innerHTML = '';
+
+      kids.forEach(k => {
+        const isLow = k.total < 3;
+        const item = document.createElement('div');
+        item.className = 'inventory-item';
+        item.innerHTML = `
+          <div class="name">${k.name}</div>
+          <div class="status">
+            <span class="status-badge ${isLow ? 'low' : ''}">${isLow ? '⚠️ LOW' : '✅ OK'}</span>
+            <span>${k.total} shirts</span>
+          </div>
+        `;
+        item.addEventListener('click', () => openModal(k.id));
+        invList.appendChild(item);
+      });
+    }
+
+    function renderColors() {
+      const colorList = document.getElementById('colorList');
+      colorList.innerHTML = '';
+
+      ['white', 'red'].forEach(c => {
+        const badge = document.createElement('div');
+        badge.className = 'color-badge';
+        const bgColor = c === 'white' ? '#fff' : '#ef4444';
+        const textColor = c === 'white' ? '#000' : '#fff';
+        badge.style.background = bgColor;
+        badge.style.color = textColor;
+        badge.textContent = `${c}: ${activeKid.colors[c] || 0}`;
+        colorList.appendChild(badge);
+      });
+    }
+
+    function renderLogs() {
+      const logList = document.getElementById('logList');
+      logList.innerHTML = '';
+
+      const recent = [...activeKid.logs].reverse().slice(0, 10);
+
+      if (recent.length === 0) {
+        logList.innerHTML = '<li style="color: var(--muted); text-align: center; padding: 12px 0;">No activity yet</li>';
+        return;
+      }
+
+      recent.forEach(log => {
+        const li = document.createElement('li');
+        li.className = 'log-item';
+        const time = new Date(log.ts).toLocaleTimeString();
+        li.innerHTML = `
+          <span class="log-time">${time}</span>
+          <span>${log.msg}</span>
+        `;
+        logList.appendChild(li);
+      });
+    }
+
+    // ========== MODAL FUNCTIONS ==========
+    function openModal(id) {
+      activeKid = kids.find(k => k.id === id);
+      if (!activeKid) return;
+
+      document.getElementById('modalName').textContent = activeKid.name;
+      document.getElementById('modalSubtitle').textContent = `ID: ${activeKid.id}`;
+      document.getElementById('modalTotal').textContent = activeKid.total;
+
+      renderColors();
+      renderLogs();
+
+      backdrop.classList.add('show');
+      renderGrid(); // Highlight selected kid
+    }
+
+    function closeModal() {
+      activeKid = null;
+      backdrop.classList.remove('show');
+      renderGrid();
+    }
+
+    // ========== UPDATE FUNCTIONS ==========
+    function updateKid(id, delta, reason = '') {
+      const k = kids.find(x => x.id === id);
+      if (!k) return;
+      k.total = Math.max(0, k.total + delta);
+      logAction(k, `${delta > 0 ? '+' : ''}${delta} (${reason})`);
+      renderGrid();
+      if (activeKid && activeKid.id === k.id) {
+        document.getElementById('modalTotal').textContent = k.total;
+        renderLogs();
+      }
+    }
+
+    function setKid(id, value, reason = '') {
+      const k = kids.find(x => x.id === id);
+      if (!k) return;
+      k.total = value;
+      logAction(k, `set to ${value} (${reason})`);
+    }
+
+    function logAction(kid, msg) {
+      kid.logs.push({ ts: Date.now(), msg });
+    }
+
+    // ========== FLOATING BOX ==========
+    function showFloatingBox(title, message, type = 'info', duration = 4000) {
+      const container = document.getElementById('floatingContainer');
+      const box = document.createElement('div');
+      box.className = `floating-box ${type}`;
+      box.innerHTML = `
+        <h4>${title}</h4>
+        <p>${message}</p>
+      `;
+
+      container.appendChild(box);
+
+      if (duration > 0) {
+        setTimeout(() => {
+          if (box.parentNode) {
+            box.classList.add('removing');
+            setTimeout(() => box.remove(), 300);
+          }
+        }, duration);
+      }
+
+      return box;
+    }
+
+    // ========== EVENT LISTENERS ==========
+
+    // Search
+    searchInput.addEventListener('input', (e) => {
+      currentSearch = e.target.value;
+      renderGrid();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      currentSearch = '';
+      renderGrid();
+      searchInput.focus();
+    });
+
+    // Filters
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    // Carousel
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const SCROLL_AMOUNT = 210;
+
+    prevBtn.addEventListener('click', () => {
+      grid.scrollBy({ left: -SCROLL_AMOUNT, behavior: 'smooth' });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      grid.scrollBy({ left: SCROLL_AMOUNT, behavior: 'smooth' });
+    });
+
+    function updateCarouselButtons() {
+      prevBtn.disabled = grid.scrollLeft <= 10;
+      nextBtn.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 10;
+
+      // Update position indicator
+      const items = grid.querySelectorAll('.card').length;
+      const visibleItems = Math.ceil(grid.clientWidth / 210);
+      const currentPos = Math.ceil(grid.scrollLeft / 210) + 1;
+      document.getElementById('scrollPos').textContent = Math.min(currentPos, items);
+      document.getElementById('scrollTotal').textContent = items;
+    }
+
+    grid.addEventListener('scroll', updateCarouselButtons);
+    window.addEventListener('resize', updateCarouselButtons);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft') prevBtn.click();
+      if (e.key === 'ArrowRight') nextBtn.click();
+      if (e.key === '+' || e.key === '=') document.getElementById('addOne').click();
+      if (e.key === '-') document.getElementById('removeOne').click();
+    });
+
+    // Grid click handling
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+
+      const id = Number(btn.dataset.id);
+      const action = btn.dataset.action;
+      const kid = kids.find(k => k.id === id);
+
+      if (action === 'open') {
+        openModal(id);
+      } else if (action === '+1') {
+        updateKid(id, 1, 'manual');
+        showFloatingBox('➕ Added', `Added 1 shirt to ${kid.name}`, 'success', 2500);
+      } else if (action === '-1') {
+        updateKid(id, -1, 'manual');
+        showFloatingBox('➖ Removed', `Removed 1 shirt from ${kid.name}`, 'alert', 2500);
+      }
+    });
+
+    // Modal events
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('addOne').addEventListener('click', () => {
+      updateKid(activeKid.id, 1, 'ui');
+      showFloatingBox('✅ Added', `Added 1 to ${activeKid.name}`, 'success', 2500);
+      document.getElementById('modalTotal').textContent = activeKid.total;
+      renderLogs();
+    });
+
+    document.getElementById('removeOne').addEventListener('click', () => {
+      updateKid(activeKid.id, -1, 'ui');
+      showFloatingBox('⚠️ Removed', `Removed 1 from ${activeKid.name}`, 'alert', 2500);
+      document.getElementById('modalTotal').textContent = activeKid.total;
+      renderLogs();
+    });
+
+    document.getElementById('markLost').addEventListener('click', () => {
+      updateKid(activeKid.id, -1, 'lost');
+      showFloatingBox('❌ Lost', `Marked 1 shirt as lost`, 'alert', 2500);
+    });
+
+    document.getElementById('markFound').addEventListener('click', () => {
+      updateKid(activeKid.id, 1, 'found');
+      showFloatingBox('🔍 Found', `Found 1 shirt!`, 'success', 2500);
+    });
+
+    document.querySelectorAll('[data-set]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const value = Number(e.target.dataset.set);
+        setKid(activeKid.id, value, 'quick-set');
+        updateKid(activeKid.id, 0, 'quick-set');
+        activeKid.total = value;
+        document.getElementById('modalTotal').textContent = value;
+        renderLogs();
+        renderGrid();
+        showFloatingBox('🔧 Set', `Set to ${value} shirts`, 'info', 2500);
+      });
+    });
+
+    document.getElementById('laundryReturned').addEventListener('click', () => {
+      let count = 0;
+      kids.forEach(k => {
+        if (k.total < 3) {
+          setKid(k.id, 3, 'laundry');
+          k.total = 3;
+          count++;
+        }
+      });
+      renderGrid();
+      closeModal();
+      showFloatingBox('🧺 Laundry', `Updated ${count} kids to 3 shirts`, 'success', 3000);
+    });
+
+    // Voice button
+    voiceBtn.addEventListener('click', () => {
+      if (!recognition) {
+        alert('Voice not supported in this browser. Try Chrome or Edge.');
+        return;
+      }
+
+      if (listening) {
+        recognition.stop();
+        return;
+      }
+
+      recognition.start();
+      listening = true;
+      voiceBtn.classList.add('listening');
+      voiceBtn.textContent = '🎙️ Listening...';
+    });
+
+    // Initial render
+    renderGrid();
+    updateCarouselButtons();
+  </script>
+</body>
+</html>
